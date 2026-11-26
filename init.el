@@ -23,15 +23,14 @@
 (setq org-imenu-use-outline-path t)
 
 (add-to-list 'default-frame-alist '(font . "IosevkaTerm Nerd Font-16"))
-(set-face-attribute 'org-document-title nil
-		    :height 1.8
-		    :weight 'bold
-		    :foreground "#b6a0ff")
+(with-eval-after-load 'org
+(set-face-attribute 'org-document-title nil :height 1.8 :weight 'bold :foreground "#b6a0ff")
 (set-face-attribute 'org-level-1 nil :height 1.30 :weight 'bold)
 (set-face-attribute 'org-level-2 nil :height 1.15 :weight 'bold)
 (set-face-attribute 'org-level-3 nil :height 1.10 :weight 'bold)
 (set-face-attribute 'org-level-4 nil :height 1.05 :weight 'bold)
 (set-face-attribute 'org-level-5 nil :height 1.0 :weight 'bold)
+)
 
 (delete-selection-mode 1)
 (global-auto-revert-mode 1)
