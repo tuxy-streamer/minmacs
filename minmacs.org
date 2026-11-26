@@ -3,25 +3,54 @@
 #+description: A very minimal and fast emacs config with only the defaults
 #+category: Config
 #+property: header-args :tangle "init.el"
-#+options: toc 5
-#+toc: heading 5
 
-Most of the installation happens by default in the init.el file but there are 'diy' tags that need manual intervention.
+* Table Of Contents                                                     :toc:
+- [[#moden-lexical-binding][Moden Lexical Binding]]
+- [[#startup][Startup]]
+- [[#ui][UI]]
+  - [[#theme][Theme]]
+  - [[#removing-ui-elements][Removing UI Elements]]
+  - [[#relative-line-numbering][Relative Line Numbering]]
+  - [[#columns][Columns]]
+  - [[#imenu][Imenu]]
+  - [[#font][Font]]
+- [[#behaviour][Behaviour]]
+- [[#mouse][Mouse]]
+- [[#org][ORG]]
+  - [[#auto-tangle-code-blocks][Auto Tangle Code Blocks]]
+  - [[#agenda][Agenda]]
+  - [[#agenda-files][Agenda Files]]
+  - [[#logbook][Logbook]]
+  - [[#templates][Templates]]
+  - [[#tags][Tags]]
+- [[#package-manager-packageel][Package Manager (package.el)]]
+  - [[#repositories][Repositories]]
+  - [[#packages][Packages]]
+- [[#lsp-eglot][LSP (Eglot)]]
+
 * Moden Lexical Binding
+
 #+begin_src emacs-lisp
 ;;; -*- lexical-binding: t -*-
 #+end_src
+
 * Startup
+
 #+begin_src elisp
   (package-initialize)
   (setq inhibit-startup-message t)  
 #+end_src
+
 * UI
+
 ** Theme
+
 #+begin_src elisp
   (load-theme 'modus-vivendi)
 #+end_src
+
 ** Removing UI Elements
+
 #+begin_src elisp
   ;; Remove UI Elements
   (scroll-bar-mode -1)
@@ -29,32 +58,62 @@ Most of the installation happens by default in the init.el file but there are 'd
   (tooltip-mode -1)
   (menu-bar-mode -1)
 #+end_src
+
 ** Relative Line Numbering
+
 #+begin_src elisp
   ;; Relative Line 
   (global-display-line-numbers-mode)
   (custom-set-variables '(display-line-numbers-type 'relative))
   (set-fringe-mode 10)
 #+end_src
+
+** Columns
+
+#+begin_src elisp
+  (setq-default fill-column 80)
+  (add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
+  (add-hook 'text-mode-hook #'display-fill-column-indicator-mode)
+#+end_src
+
 ** Imenu
+
 #+begin_src elisp
   (setq org-imenu-use-outline-path t)
 #+end_src
+
 ** Font
+
 #+begin_src elisp
   (add-to-list 'default-frame-alist '(font . "IosevkaTerm Nerd Font-16"))
+  (set-face-attribute 'org-document-title nil
+  		    :height 1.8
+  		    :weight 'bold
+  		    :foreground "#b6a0ff")
+  (set-face-attribute 'org-level-1 nil :height 1.30 :weight 'bold)
+  (set-face-attribute 'org-level-2 nil :height 1.15 :weight 'bold)
+  (set-face-attribute 'org-level-3 nil :height 1.10 :weight 'bold)
+  (set-face-attribute 'org-level-4 nil :height 1.05 :weight 'bold)
+  (set-face-attribute 'org-level-5 nil :height 1.0 :weight 'bold)
 #+end_src
+
 * Behaviour
+
 #+begin_src elisp
   (delete-selection-mode 1)
   (global-auto-revert-mode 1)
 #+end_src
+
 * Mouse
+
 #+begin_src elisp
   (setq mouse-drag-copy-region t)
 #+end_src
+
 * ORG
+
 ** Auto Tangle Code Blocks
+
 #+begin_src elisp
 (defun efs/org-babel-tangle-config ()
   (when (and buffer-file-name
@@ -68,25 +127,42 @@ Most of the installation happens by default in the init.el file but there are 'd
           (lambda ()
             (add-hook 'after-save-hook #'efs/org-babel-tangle-config nil t)))
 #+end_src
+
 ** Agenda
+
 ** Agenda Files
+
 #+begin_src elisp
   (setq org-agenda-files
       (directory-files-recursively
        (expand-file-name "~/Notes") "\\.org\\'"))
 #+end_src
+
 ** Logbook
+
 #+begin_src elisp
   (setq org-log-into-drawer "LOGBOOK")
 #+end_src
-** Capture Template
+
+** Templates
+
+*** Structure
+
+#+begin_src elisp
+  (require 'org-tempo)
+#+end_src
+
+*** Capture
+
 #+begin_src elisp
   (setq org-capture-templates
         '(("t" "Todo" entry
   	 (file "~/Notes/todo.org")
   	 "* TODO %?\n")))
 #+end_src
+
 ** Tags
+
 #+begin_src elisp
   (setq org-use-tag-inheritance t)
   (setq org-auto-align-tags t)
@@ -113,13 +189,18 @@ Most of the installation happens by default in the init.el file but there are 'd
   	("email" . ?e)
           (:endgrouptag)))
 #+end_src
+
 * Package Manager (package.el)
+
 ** Repositories
+
 #+begin_src elisp
   (add-to-list 'package-archives
   	     '("melpa" . "https://melpa.org/packages/"))
 #+end_src
+
 ** Packages
+
 #+begin_src elisp
   (use-package vertico :ensure t :init (vertico-mode))
   (use-package savehist :ensure nil :init (savehist-mode))
@@ -138,6 +219,7 @@ Most of the installation happens by default in the init.el file but there are 'd
   (marginalia-mode 1))
   (use-package diminish :ensure t)
   (use-package org-contrib :ensure t)
+  (use-package toc-org :ensure t :hook (org-mode . toc-org-mode))
   (use-package org-modern
   :ensure t
   :custom
@@ -167,8 +249,11 @@ Most of the installation happens by default in the init.el file but there are 'd
   (use-package corfu :ensure t :init (global-corfu-mode))
   (use-package magit :ensure t)
 #+end_src
+
 * LSP (Eglot)
+
 Eglot is the default lsp client.
+
 #+begin_src elisp
   (setq eglot-semantic-token-modifiers nil)
   (use-package eglot
